@@ -25,7 +25,7 @@ class LocationService {
     );
   }
 
-  // Lắng nghe thay đổi vị trí theo thời gian thực
+
   Stream<Position> getLocationStream() async* {
     // Kiểm tra và yêu cầu quyền vị trí
     var permission = await Permission.location.status;
@@ -45,7 +45,6 @@ class LocationService {
       throw Exception('Dịch vụ vị trí đang tắt. Vui lòng bật dịch vụ vị trí.');
     }
 
-    // Trả về stream vị trí
     yield* Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,

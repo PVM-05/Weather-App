@@ -4,7 +4,7 @@ import '../../../../core/models/weather.dart';
 import '../../providers/weather_provider.dart';
 import '../widgets/weather_card.dart';
 import 'search_screen.dart';
-import 'detail_screen.dart'; // Import mới
+import 'detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -73,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
                       if (weather == null) return const SizedBox.shrink();
 
-                      return GestureDetector( // Mới: Làm card clickable
+                      return GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,

@@ -24,8 +24,6 @@ const Map<String, String> weatherImages = {
   '50n': 'assets/images/50n.png',
 };
 
-// --------------------------------------------------------------------------
-// Giao diện chi tiết
 class DetailScreen extends StatelessWidget {
   final Weather weather;
   final String cityName;
@@ -41,7 +39,7 @@ class DetailScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         title: Text(
-          'Chi tiết thời tiết - $cityName',
+          'Chi tiết thời tiết',
           style: const TextStyle(color: Colors.black),
         ),
         iconTheme: const IconThemeData(color: Colors.black),
@@ -107,13 +105,10 @@ class DetailScreen extends StatelessWidget {
                 _buildInfoTile(
                     'Gió', '${weather.windSpeed.toStringAsFixed(1)} m/s', ''),
                 _buildInfoTile('Áp suất',
-                    '${weather.pressure != null ? weather.pressure.toString() : 'Không có'} hPa',
-                    ''),
+                    '${weather.pressure != null ? weather.pressure.toString() : 'Không có'} hPa', ''),
               ],
             ),
-
             const SizedBox(height: 32),
-
             // Box AQI (chất lượng không khí)
             const Text('Chất lượng không khí (AQI)',
                 style: TextStyle(

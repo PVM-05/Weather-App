@@ -16,6 +16,13 @@ class WeatherProvider with ChangeNotifier {
   List<String> _savedCities = [];
   List<Weather?> _savedWeathers = [];
 
+  void clearError() {
+    if (_error != null) {
+      _error = null;
+      notifyListeners();
+    }
+  }
+
   WeatherProvider({required this.weatherRepository}) {
     _loadSavedCities();
   }
@@ -52,13 +59,24 @@ class WeatherProvider with ChangeNotifier {
     try {
       final weather = await weatherRepository.getWeatherByCity(cityName);
       final index = _savedCities.indexOf(cityName);
+
+      bool cityAdded = false;
+
       if (index != -1) {
         _savedWeathers[index] = weather;
       } else {
         _savedCities.add(cityName);
         _savedWeathers.add(weather);
+        cityAdded = true;
       }
+
       await _saveWeathers();
+
+      if (cityAdded) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList('saved_cities', _savedCities);
+      }
+
       return weather;
     } catch (e) {
       _error = 'Lỗi khi tìm kiếm thành phố $cityName: ${e.toString().replaceFirst('Exception: ', '')}';

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-// ----------------------------------------------------------------------
-// 🔹 Dự báo theo giờ
+
 class ForecastHour {
   final String time;
   final String iconCode;
@@ -16,8 +15,7 @@ class ForecastHour {
   });
 }
 
-// ----------------------------------------------------------------------
-// 🔹 Dự báo theo ngày
+
 class ForecastDay {
   final DateTime date;
   final String iconCode;
@@ -47,7 +45,7 @@ class Weather {
   final int? aqi;
   final double windSpeed;
   final int? windDirection;
-  final int? pressure; // ✅ Thêm áp suất
+  final int? pressure;
   final List<ForecastHour> hourlyForecast;
   final List<ForecastDay> dailyForecast;
 
@@ -65,8 +63,8 @@ class Weather {
     this.dailyForecast = const [],
   });
 
-  // ----------------------------------------------------------------------
-  // 🔹 Tạo đối tượng Weather từ JSON
+
+
   factory Weather.fromJson(
       Map<String, dynamic> json, {
         Map<String, dynamic>? forecastJson,
@@ -124,7 +122,6 @@ class Weather {
       );
     }).toList();
 
-    // Trả về đối tượng Weather
     return Weather(
       cityName: json['name'] ?? 'Không xác định',
       temperature: (json['main']?['temp'] as num?)?.toDouble() ?? 0.0,
@@ -141,8 +138,7 @@ class Weather {
     );
   }
 
-  // ----------------------------------------------------------------------
-  // 🔹 Chuyển sang JSON
+
   Map<String, dynamic> toJson() {
     return {
       'cityName': cityName,
@@ -175,8 +171,6 @@ class Weather {
     };
   }
 
-  // ----------------------------------------------------------------------
-  // 🔹 Tạo bản sao có chỉnh sửa
   Weather copyWith({
     String? cityName,
     double? temperature,

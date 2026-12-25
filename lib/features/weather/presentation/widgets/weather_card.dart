@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/weather.dart';
 
-// Ánh xạ mô tả thời tiết từ tiếng Anh sang tiếng Việt
+
 const Map<String, String> weatherTranslations = {
   'clear sky': 'Trời quang đãng',
   'few clouds': 'Ít mây',
@@ -17,7 +17,7 @@ const Map<String, String> weatherTranslations = {
   'thunderstorm': 'Bão',
 };
 
-// Ánh xạ iconCode sang hình ảnh tĩnh
+
 const Map<String, String> weatherImages = {
   '01d': 'assets/images/01d.png', // Trời quang ngày
   '01n': 'assets/images/01n.png', // Trời quang đêm
@@ -59,13 +59,13 @@ class WeatherCard extends StatelessWidget {
         ? (weatherTranslations[weather!.description.toLowerCase()] ?? weather!.description)
         .replaceFirstMapped(RegExp(r'^[a-z]'), (match) => match.group(0)!.toUpperCase())
         : 'Đang tải...';
-    final imagePath = weatherImages[weather!.iconCode] ?? 'assets/images/01d.png'; // Dùng iconCode
+    final imagePath = weatherImages[weather!.iconCode] ?? 'assets/images/01d.png';
 
     return Card(
-      elevation: 0, // Không shadow
-      margin: const EdgeInsets.all(12), // Kích thước nhỏ
+      elevation: 0,
+      margin: const EdgeInsets.all(12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8), // Bán kính bo tròn nhỏ
+        borderRadius: BorderRadius.circular(8),
         side: const BorderSide(
           color: Colors.black,
           width: 2.0,

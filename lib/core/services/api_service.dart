@@ -85,7 +85,7 @@ class ApiService {
   }
   Future<List<String>> getCitySuggestions(String query) async {
     if (query.length < 2) {
-      return []; // Chỉ tìm kiếm khi người dùng nhập ít nhất 2 ký tự
+      return [];
     }
     final url = 'https://geocoding-api.open-meteo.com/v1/search?name=$query&count=5&language=vi&format=json';
     try {

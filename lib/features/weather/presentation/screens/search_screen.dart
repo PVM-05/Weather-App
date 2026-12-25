@@ -1,6 +1,4 @@
-// lib/screens/search_screen.dart
-
-import 'dart:async'; // Cần cho Timer (debouncing)
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,9 +15,9 @@ class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   List<String> _searchHistory = [];
   List<String> _apiSuggestions = [];
-  bool _isSearching = false; // Dùng khi bấm nút tìm kiếm chính
-  bool _isFetchingSuggestions = false; // Dùng khi đang lấy gợi ý
-  Timer? _debounce; // Biến để quản lý debouncing
+  bool _isSearching = false;
+  bool _isFetchingSuggestions = false;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -30,7 +28,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _controller.dispose();
-    _debounce?.cancel(); // Hủy timer khi widget bị hủy
+    _debounce?.cancel();
     super.dispose();
   }
 
@@ -43,7 +41,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _saveSearchHistory(String city) async {
     final prefs = await SharedPreferences.getInstance();
-    // Chuẩn hóa tên thành phố trước khi lưu
+    // Chuẩn hóa
     final standardizedCity = city.split(',').first.trim();
     if (_searchHistory.contains(standardizedCity)) {
       _searchHistory.remove(standardizedCity);
@@ -54,8 +52,9 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() {});
   }
 
-  // Hàm xử lý khi người dùng nhập text, có debouncing
   void _onSearchChanged(String query) {
+    final weatherProvider = Provider.of<WeatherProvider>(context, listen: false);
+    weatherProvider.clearError();
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () async {
       if (query.length < 2) {
@@ -70,8 +69,14 @@ class _SearchScreenState extends State<SearchScreen> {
         _isFetchingSuggestions = true;
       });
 
-      final weatherProvider = Provider.of<WeatherProvider>(context, listen: false);
+
       final suggestions = await weatherProvider.fetchCitySuggestions(query);
+      if (mounted) {
+        setState(() {
+          _apiSuggestions = suggestions;
+          _isFetchingSuggestions = false;
+        });
+      }
 
       setState(() {
         _apiSuggestions = suggestions;
@@ -81,7 +86,6 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _performSearch(String city) async {
-    // Tách lấy tên thành phố (phần trước dấu phẩy)
     final cityName = city.split(',').first.trim();
 
     if (cityName.isEmpty) {
@@ -107,7 +111,6 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final weatherProvider = Provider.of<WeatherProvider>(context);
-    // Kết hợp lịch sử và gợi ý API (loại bỏ trùng lặp)
     final combinedSuggestions = {
       ..._apiSuggestions,
       ..._searchHistory.where((h) => h.toLowerCase().contains(_controller.text.toLowerCase()))
@@ -132,6 +135,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   icon: const Icon(Icons.clear),
                   onPressed: () {
                     _controller.clear();
+                    Provider.of<WeatherProvider>(context, listen: false).clearError();
                     setState(() {
                       _apiSuggestions = [];
                     });
@@ -155,15 +159,12 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildSuggestionList(WeatherProvider weatherProvider, List<String> suggestions) {
-    // 1. Khi đang tải API
     if (_isFetchingSuggestions) {
       return const Center(child: CircularProgressIndicator());
     }
-    // 2. Hiển thị lỗi từ provider
     if (weatherProvider.error != null && !_isSearching) {
       return Center(child: Text(weatherProvider.error!, style: const TextStyle(color: Colors.red)));
     }
-    // 3. Khi người dùng chưa nhập gì, hiển thị lịch sử
     if (_controller.text.isEmpty && _searchHistory.isNotEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,8 +213,8 @@ class _SearchScreenState extends State<SearchScreen> {
               });
               final prefs = await SharedPreferences.getInstance();
               await prefs.setStringList('search_history', _searchHistory);
-              // Xóa khỏi danh sách thành phố đã lưu nếu cần
-              // await weatherProvider.removeCityFromList(removedCity);
+              final weatherProvider = Provider.of<WeatherProvider>(context, listen: false);
+              await weatherProvider.removeCityFromList(removedCity);
             },
           ),
         );
